@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>English Plurals – Chess Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --dark-square: #2b3a67;
+      --light-square: #f3f3f3;
+      --accent: #f0b429;
+      --accent-dark: #c58a12;
+      --bg-dark: #111827;
+      --text-main: #0f172a;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(135deg, var(--dark-square) 25%, transparent 25%) -16px 0,
+        linear-gradient(225deg, var(--dark-square) 25%, transparent 25%) -16px 0,
+        linear-gradient(315deg, var(--dark-square) 25%, transparent 25%),
+        linear-gradient(45deg, var(--dark-square) 25%, transparent 25%);
+      background-size: 32px 32px;
+      background-color: #1f2937;
+      padding: 16px;
+      color: #e5e7eb;
+    }
+
+    .app {
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      border-radius: 24px;
+      box-shadow:
+        0 20px 40px rgba(0,0,0,0.6),
+        0 0 0 2px rgba(148,163,184,0.15);
+      padding: 24px 20px 20px;
+      max-width: 420px;
+      width: 100%;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f9fafb;
+    }
+
+    .title span.piece {
+      font-size: 1.4rem;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .stats {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    .stat-pill {
+      background: rgba(15,23,42,0.7);
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid rgba(148,163,184,0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .stat-pill span.icon {
+      font-size: 0.9rem;
+    }
+
+    .board-card {
+      background:
+        linear-gradient(135deg, var(--light-square) 25%, rgba(241,245,249,0) 25%) -8px 0,
+        linear-gradient(225deg, var(--light-square) 25%, rgba(241,245,249,0) 25%) -8px 0,
+        linear-gradient(315deg, var(--light-square) 25%, rgba(241,245,249,0) 25%),
+        linear-gradient(45deg, var(--light-square) 25%, rgba(241,245,249,0) 25%);
+      background-size: 16px 16px;
+      background-color: #e5e7eb;
+      border-radius: 18px;
+      padding: 16px 16px 18px;
+      margin-bottom: 14px;
+      color: var(--text-main);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board-card::before {
+      content: "♜";
+      position: absolute;
+      font-size: 80px;
+      right: -10px;
+      top: -24px;
+      opacity: 0.14;
+      transform: rotate(-12deg);
+    }
+
+    .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4b5563;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .word-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .singular-word {
+      font-size: 1.5rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.06);
+      border: 1px solid rgba(15,23,42,0.15);
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .arrow {
+      font-size: 1.2rem;
+      opacity: 0.7;
+    }
+
+    #plural-input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(15,23,42,0.35);
+      font-size: 1rem;
+      outline: none;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    #plural-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(240,180,41,0.45);
+      transform: translateY(-1px);
+    }
+
+    .feedback {
+      font-size: 0.86rem;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+
+    .feedback.success {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .feedback.error {
+      color: var(--error);
+      font-weight: 500;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #111827;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      border: 1px solid rgba(148,163,184,0.7);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-icon {
+      font-size: 1.05rem;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint span.icon {
+      font-size: 0.85rem;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note strong {
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 18px 14px 14px;
+        border-radius: 20px;
+      }
+      .title {
+        font-size: 1.05rem;
+      }
+      .singular-word {
+        font-size: 1.2rem;
+        min-width: 90px;
+      }
+      #plural-input {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div>
+        <div class="title">
+          <span class="piece">♔</span>
+          <span>Plural Chess Trainer</span>
+        </div>
+        <div class="subtitle">Írd le a többes számot angolul, és lépj a következő „mezőre”!</div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">
+          <span class="icon">♙</span>
+          <span>Helyes: <span id="score">0</span></span>
+        </div>
+        <div class="stat-pill">
+          <span class="icon">♞</span>
+          <span>Sorozat: <span id="streak">0</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-card">
+      <div class="label">Egyes szám</div>
+      <div class="word-row">
+        <div id="singular-word" class="singular-word">cat</div>
+        <div class="arrow">→</div>
+        <input id="plural-input" type="text" autocomplete="off" placeholder="többes szám (pl. cats)">
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="controls">
+        <button id="check-btn" class="btn-primary">
+          <span class="btn-icon">✔</span>
+          Ellenőrzés
+        </button>
+        <button id="next-btn" class="btn-ghost" disabled>
+          <span class="btn-icon">♜</span>
+          Új szó kérése
+        </button>
+      </div>
+
+      <div class="hint">
+        <span class="icon">💡</span>
+        <span>Nyomd meg az <strong>Enter</strong>-t az ellenőrzéshez. Csak helyes megoldás után kérhetsz új szót!</span>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span><strong>Tipp:</strong> Kiejtve gondold végig, majd írd le a többes számot.</span>
+      <span>Irregular plurals included: child → children, foot → feet, stb.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const words = [
+        { singular: "cat", plural: "cats" },
+        { singular: "dog", plural: "dogs" },
+        { singular: "book", plural: "books" },
+        { singular: "bus", plural: "buses" },
+        { singular: "box", plural: "boxes" },
+        { singular: "church", plural: "churches" },
+        { singular: "baby", plural: "babies" },
+        { singular: "city", plural: "cities" },
+        { singular: "leaf", plural: "leaves" },
+        { singular: "knife", plural: "knives" },
+        { singular: "man", plural: "men" },
+        { singular: "woman", plural: "women" },
+        { singular: "child", plural: "children" },
+        { singular: "tooth", plural: "teeth" },
+        { singular: "foot", plural: "feet" },
+        { singular: "mouse", plural: "mice" },
+        { singular: "person", plural: "people" },
+        { singular: "goose", plural: "geese" },
+        { singular: "sheep", plural: "sheep" },
+        { singular: "fish", plural: "fish" },
+        { singular: "tomato", plural: "tomatoes" },
+        { singular: "potato", plural: "potatoes" },
+        { singular: "hero", plural: "heroes" },
+        { singular: "country", plural: "countries" },
+        { singular: "family", plural: "families" }
+      ];
+
+      const praiseMessages = [
+        "Bravó! Ez sakk-matt a hibáknak! ♛",
+        "Nagyon ügyes voltál, szép lépés! ♞",
+        "Tökéletes! Igazi nyelvi nagymester vagy! ♚",
+        "Szuper! Ezzel most nyertél egy játszmát! ♜",
+        "Fantasztikus! Ez egy királyi megoldás! ♔",
+        "Csodás lépés, csak így tovább! ♟"
+      ];
+
+      const singularEl = document.getElementById("singular-word");
+      const pluralInput = document.getElementById("plural-input");
+      const feedbackEl = document.getElementById("feedback");
+      const checkBtn = document.getElementById("check-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const scoreEl = document.getElementById("score");
+      const streakEl = document.getElementById("streak");
+
+      let currentWord = null;
+      let currentIndex = -1;
+      let score = 0;
+      let streak = 0;
+
+      function pickNewWord() {
+        let newIndex;
+        do {
+          newIndex = Math.floor(Math.random() * words.length);
+        } while (newIndex === currentIndex && words.length > 1);
+
+        currentIndex = newIndex;
+        currentWord = words[currentIndex];
+        singularEl.textContent = currentWord.singular;
+        pluralInput.value = "";
+        pluralInput.disabled = false;
+        pluralInput.focus();
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback";
+        checkBtn.disabled = false;
+        nextBtn.disabled = true;
+      }
+
+      function getRandomPraise() {
+        const index = Math.floor(Math.random() * praiseMessages.length);
+        return praiseMessages[index];
+      }
+
+      function normalize(str) {
+        return str.trim().toLowerCase();
+      }
+
+      function handleCheck() {
+        if (!currentWord || checkBtn.disabled) return;
+
+        const userAnswer = normalize(pluralInput.value);
+        const correct = normalize(currentWord.plural);
+
+        if (!userAnswer) {
+          feedbackEl.textContent = "Írd be a többes számot, mielőtt ellenőrzöd!";
+          feedbackEl.className = "feedback error";
+          return;
+        }
+
+        if (userAnswer === correct) {
+          // correct
+          score++;
+          streak++;
+          scoreEl.textContent = String(score);
+          streakEl.textContent = String(streak);
+
+          feedbackEl.textContent = getRandomPraise() + " ✔ (" + currentWord.singular + " → " + currentWord.plural + ")";
+          feedbackEl.className = "feedback success";
+
+          pluralInput.disabled = true;
+          checkBtn.disabled = true;
+          nextBtn.disabled = false;
+        } else {
+          // incorrect
+          streak = 0;
+          streakEl.textContent = String(streak);
+          feedbackEl.textContent = "Még nem jó. Nézd meg újra a betűket, próbáld meg még egyszer!";
+          feedbackEl.className = "feedback error";
+          pluralInput.focus();
+          pluralInput.select();
+        }
+      }
+
+      function handleNext() {
+        if (nextBtn.disabled) return;
+        pickNewWord();
+      }
+
+      checkBtn.addEventListener("click", handleCheck);
+      nextBtn.addEventListener("click", handleNext);
+
+      pluralInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleCheck();
+        }
+      });
+
+      // Init
+      pickNewWord();
+    })();
+  </script>
+</body>
+</html>
